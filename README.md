@@ -1,11 +1,12 @@
 # Application Projects
 
-This repository collects applications by their primary IDE or language. Keep
-each application in its own folder under the matching category:
+This repository collects applications in `DevProjects/`, grouped by their
+primary IDE or language. Keep each application in its own folder under the
+matching category:
 
-- `Eclipse Projects/` — Java and JavaFX projects developed in Eclipse.
-- `Gambass Projects/` — Gambas 3 projects.
-- `Visual Basic/` — Visual Basic projects for Windows and Visual Studio.
+- `DevProjects/Eclipse Projects/` — Java and JavaFX projects developed in Eclipse.
+- `DevProjects/Gambass Projects/` — Gambas 3 projects.
+- `DevProjects/Visual Basic/` — Visual Basic projects for Windows and Visual Studio.
 
 ## Git workflow
 
