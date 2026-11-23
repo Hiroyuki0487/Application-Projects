@@ -1,0 +1,15 @@
+# Eclipse / Java build output
+Eclipse Projects/**/bin/
+Eclipse Projects/**/target/
+Eclipse Projects/**/*.class
+
+# Visual Studio / .NET build output
+Visual Basic/**/bin/
+Visual Basic/**/obj/
+Visual Basic/**/.vs/
+Visual Basic/**/*.user
+Visual Basic/**/*.suo
+
+# Common temporary files
+*~
+*.tmp
