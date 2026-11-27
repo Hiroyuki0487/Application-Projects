@@ -58,7 +58,7 @@ Public Sub MusicButton_Click()
   Endif
 
   sMusicPath = Application.Path &/ "winter_music.wav"
-  $musicProcess = Exec [sAudioPlayer, "-nodisp", "-loglevel", "quiet", "-stream_loop", "-1", sMusicPath]
+  $musicProcess = Exec [sAudioPlayer, "-nodisp", "-loglevel", "quiet", "-loop", "0", sMusicPath]
   MusicButton.Text = "Stop background music"
   StatusLabel.Text = "Background music playing."
 End
