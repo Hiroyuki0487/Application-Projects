@@ -1,6 +1,7 @@
 ' Gambas class file
 
 Private $musicProcess As Process
+Private $speechProcess As Process
 
 Public Sub GenerateButton_Click()
   Dim sFirstName As String
@@ -20,21 +21,30 @@ Public Sub GenerateButton_Click()
 End
 
 Public Sub SpeakButton_Click()
-  Dim sSpeechCommand As String
+  Dim sPython As String
+  Dim sVoiceLibrary As String
 
   If ElfNameLabel.Text = "" Then
     StatusLabel.Text = "Generate an elf name first."
     Return
   Endif
 
-  sSpeechCommand = System.Find("spd-say")
-  If sSpeechCommand = "" Then
-    StatusLabel.Text = "Speech unavailable: install Speech Dispatcher."
+  If $speechProcess <> Null Then
+    If $speechProcess.State = Process.Running Then
+      StatusLabel.Text = "The voice is already speaking."
+      Return
+    Endif
+  Endif
+
+  sPython = System.Find("python3")
+  If sPython = "" Then
+    StatusLabel.Text = "Speech unavailable: install Python 3."
     Return
   Endif
 
-  Exec [sSpeechCommand, "Your Christmas elf name is " & ElfNameLabel.Text]
-  StatusLabel.Text = "Speaking your elf name..."
+  sVoiceLibrary = Application.Path &/ ".." &/ ".." &/ "Shared Tools" &/ "Voice Library" &/ "voice_library.py"
+  $speechProcess = Exec [sPython, sVoiceLibrary, "speak", "--profile", "chii-persona", "--instruction", "Speak with cheerful Christmas excitement and clear pronunciation.", "--text", "Your Christmas elf name is " & ElfNameLabel.Text]
+  StatusLabel.Text = "Generating and speaking your elf name..."
 End
 
 Public Sub MusicButton_Click()
@@ -66,5 +76,8 @@ End
 Public Sub Form_Close()
   If $musicProcess <> Null Then
     If $musicProcess.State = Process.Running Then $musicProcess.Kill()
+  Endif
+  If $speechProcess <> Null Then
+    If $speechProcess.State = Process.Running Then $speechProcess.Kill()
   Endif
 End

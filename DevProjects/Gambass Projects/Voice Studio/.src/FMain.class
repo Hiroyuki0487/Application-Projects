@@ -1,0 +1,194 @@
+' Gambas class file
+
+Private $speechProcess As Process
+Private $setupProcess As Process
+Private $setupOutput As String
+Private $speechOutput As String
+Private $speechStopped As Boolean
+Private $closing As Boolean
+
+Public Sub SetupEngineButton_Click()
+  Dim sPython As String
+  Dim sVoiceLibrary As String
+  Dim sSetupScript As String
+  Dim sShell As String
+  Dim sOutput As String
+
+  If $setupProcess <> Null Then
+    If $setupProcess.State = Process.Running Then
+      StatusLabel.Text = "Voice engine setup is already running."
+      Return
+    Endif
+  Endif
+
+  sPython = System.Find("python3")
+  sShell = System.Find("sh")
+  If sPython = "" Or sShell = "" Then
+    StatusLabel.Text = "Setup unavailable: install Python 3 and a POSIX shell."
+    Return
+  Endif
+
+  sVoiceLibrary = Application.Path &/ ".." &/ ".." &/ "Shared Tools" &/ "Voice Library" &/ "voice_library.py"
+  Exec [sPython, sVoiceLibrary, "status"] To sOutput With Error
+  If Process.LastValue = 0 Then
+    StatusLabel.Text = Trim(sOutput)
+    Return
+  Endif
+
+  sSetupScript = Application.Path &/ ".." &/ ".." &/ "Shared Tools" &/ "Voice Library" &/ "setup.sh"
+  $setupOutput = ""
+  $setupProcess = Exec [sShell, sSetupScript] For Read As "SetupProcess"
+  StatusLabel.Text = "Setting up the local voice engine. First-time setup downloads several GB; keep this window open."
+End
+
+Public Sub SetupProcess_Read()
+  Dim sChunk As String
+  Read #Last, sChunk, -256
+  AppendSetupOutput(sChunk)
+End
+
+Public Sub SetupProcess_Error(sError As String)
+  AppendSetupOutput(sError)
+End
+
+Public Sub SetupProcess_Kill()
+  If $closing Then Return
+  If $setupProcess.Value = 0 Then
+    StatusLabel.Text = "Voice engine setup complete."
+  Else
+    StatusLabel.Text = "Setup failed: " & Replace(Trim(Right($setupOutput, 220)), "\n", " ")
+  Endif
+End
+
+Private Sub AppendSetupOutput(sChunk As String)
+  Dim sProgress As String
+
+  $setupOutput &= sChunk
+  If Len($setupOutput) > 2000 Then $setupOutput = Right($setupOutput, 2000)
+  sProgress = Replace(Replace(Trim(Right($setupOutput, 120)), "\r", " "), "\n", " ")
+  If sProgress <> "" Then StatusLabel.Text = "Setup: " & Right(sProgress, 110)
+End
+
+Public Sub ImportVoiceButton_Click()
+  Dim sAudioPath As String
+  Dim sVoiceName As String
+  Dim sPython As String
+  Dim sVoiceLibrary As String
+  Dim sOutput As String
+
+  Dialog.Title = "Select a vocal stem"
+  Dialog.Filter = ["*.wav;*.mp3;*.flac;*.ogg;*.m4a", "Audio files", "*", "All files"]
+  If Dialog.OpenFile() Then Return
+  sAudioPath = Dialog.Path
+
+  sVoiceName = InputBox("Enter a name for this voice", "Add custom voice")
+  If Trim(sVoiceName) = "" Then Return
+
+  sPython = System.Find("python3")
+  If sPython = "" Then
+    StatusLabel.Text = "Voice import unavailable: install Python 3."
+    Return
+  Endif
+
+  sVoiceLibrary = Application.Path &/ ".." &/ ".." &/ "Shared Tools" &/ "Voice Library" &/ "voice_library.py"
+  Exec [sPython, sVoiceLibrary, "add", "--name", sVoiceName, "--reference", sAudioPath] To sOutput With Error
+  If Process.LastValue <> 0 Then
+    StatusLabel.Text = "Voice import failed: " & Trim(sOutput)
+    Return
+  Endif
+
+  VoiceProfileInput.Text = Trim(sOutput)
+  StatusLabel.Text = "Voice added locally: " & VoiceProfileInput.Text
+End
+
+Public Sub ReadListButton_Click()
+  Dim sPython As String
+  Dim sVoiceLibrary As String
+  Dim sInstruction As String
+  Dim sVoiceProfile As String
+
+  If Trim(PhraseList.Text) = "" Then
+    StatusLabel.Text = "Enter one or more phrases, one per line."
+    Return
+  Endif
+
+  If $speechProcess <> Null Then
+    If $speechProcess.State = Process.Running Then
+      StatusLabel.Text = "The current phrase list is still playing."
+      Return
+    Endif
+  Endif
+
+  sPython = System.Find("python3")
+  If sPython = "" Then
+    StatusLabel.Text = "Speech unavailable: install Python 3."
+    Return
+  Endif
+
+  sVoiceProfile = Trim(VoiceProfileInput.Text)
+  If sVoiceProfile = "" Then
+    StatusLabel.Text = "Enter a voice profile ID or import a voice stem."
+    Return
+  Endif
+
+  sInstruction = Trim(InstructionInput.Text)
+  If sInstruction = "" Then
+    StatusLabel.Text = "Describe how the voice should sound."
+    Return
+  Endif
+
+  sVoiceLibrary = Application.Path &/ ".." &/ ".." &/ "Shared Tools" &/ "Voice Library" &/ "voice_library.py"
+  $speechOutput = ""
+  $speechStopped = False
+  $speechProcess = Exec [sPython, sVoiceLibrary, "batch", "--profile", sVoiceProfile, "--instruction", sInstruction, "--text", PhraseList.Text] For Read As "SpeechProcess"
+  StatusLabel.Text = "Generating speech and reading the phrase list..."
+End
+
+Public Sub SpeechProcess_Read()
+  Dim sChunk As String
+  Dim sProgress As String
+
+  Read #Last, sChunk, -256
+  $speechOutput &= sChunk
+  If Len($speechOutput) > 1000 Then $speechOutput = Right($speechOutput, 1000)
+  sProgress = Replace(Trim(sChunk), "\n", " ")
+  If sProgress <> "" Then StatusLabel.Text = Right(sProgress, 120)
+End
+
+Public Sub SpeechProcess_Error(sError As String)
+  $speechOutput &= sError
+  If Len($speechOutput) > 1000 Then $speechOutput = Right($speechOutput, 1000)
+End
+
+Public Sub SpeechProcess_Kill()
+  If $closing Then Return
+  If $speechStopped Then
+    StatusLabel.Text = "Phrase list stopped."
+  Else If $speechProcess.Value = 0 Then
+    StatusLabel.Text = "Phrase list finished."
+  Else
+    StatusLabel.Text = "Speech failed: " & Replace(Trim(Right($speechOutput, 220)), "\n", " ")
+  Endif
+  $speechStopped = False
+End
+
+Public Sub StopButton_Click()
+  If $speechProcess <> Null Then
+    If $speechProcess.State = Process.Running Then
+      $speechStopped = True
+      $speechProcess.Kill()
+      StatusLabel.Text = "Phrase list stopped."
+    Endif
+    $speechProcess = Null
+  Endif
+End
+
+Public Sub Form_Close()
+  $closing = True
+  If $speechProcess <> Null Then
+    If $speechProcess.State = Process.Running Then $speechProcess.Kill()
+  Endif
+  If $setupProcess <> Null Then
+    If $setupProcess.State = Process.Running Then $setupProcess.Kill()
+  Endif
+End

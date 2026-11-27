@@ -1,0 +1,71 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,110,120)
+  Text = "Voice Studio"
+
+  { TitleLabel Label
+    MoveScaled(6,3,98,6)
+    Text = "Local custom-voice studio"
+  }
+
+  { ProfileLabel Label
+    MoveScaled(6,12,24,5)
+    Text = "Voice profile ID"
+  }
+
+  { VoiceProfileInput TextBox
+    MoveScaled(32,11,72,6)
+    Text = "chii-persona"
+  }
+
+  { SetupEngineButton Button
+    MoveScaled(6,19,47,7)
+    Text = "Set up speech engine"
+  }
+
+  { ImportVoiceButton Button
+    MoveScaled(57,19,47,7)
+    Text = "Import voice stem"
+  }
+
+  { PhraseLabel Label
+    MoveScaled(6,28,98,5)
+    Text = "Type one phrase per line; each line is spoken once:"
+  }
+
+  { PhraseList TextArea
+    MoveScaled(6,34,98,36)
+    Text = "Your Christmas elf name is Holly!"
+  }
+
+  { InstructionLabel Label
+    MoveScaled(6,73,98,5)
+    Text = "Delivery / emotion instruction (editable):"
+  }
+
+  { InstructionInput TextArea
+    MoveScaled(6,79,98,12)
+    Text = "Speak with cheerful, enthusiastic energy and clear pronunciation."
+  }
+
+  { InstructionExamplesLabel Label
+    MoveScaled(6,92,98,7)
+    Text = "No extra upload per emotion. Try excited, serious, gentle, sad, playful, curious."
+  }
+
+  { ReadListButton Button
+    MoveScaled(6,101,47,7)
+    Text = "Read phrase list"
+  }
+
+  { StopButton Button
+    MoveScaled(57,101,47,7)
+    Text = "Stop"
+  }
+
+  { StatusLabel Label
+    MoveScaled(6,110,98,7)
+    Text = ""
+  }
+}
