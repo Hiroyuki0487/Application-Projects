@@ -1,0 +1,70 @@
+' Gambas class file
+
+Private $musicProcess As Process
+
+Public Sub GenerateButton_Click()
+  Dim sFirstName As String
+  Dim sSurname As String
+
+  sFirstName = Trim(FirstNameInput.Text)
+  sSurname = Trim(SurnameInput.Text)
+
+  If sFirstName = "" Or sSurname = "" Then
+    ElfNameLabel.Text = ""
+    StatusLabel.Text = "Enter both names to generate your elf name."
+    Return
+  Endif
+
+  ElfNameLabel.Text = Left$(sFirstName, 2) & Right$(sSurname, 2)
+  StatusLabel.Text = ""
+End
+
+Public Sub SpeakButton_Click()
+  Dim sSpeechCommand As String
+
+  If ElfNameLabel.Text = "" Then
+    StatusLabel.Text = "Generate an elf name first."
+    Return
+  Endif
+
+  sSpeechCommand = System.Find("spd-say")
+  If sSpeechCommand = "" Then
+    StatusLabel.Text = "Speech unavailable: install Speech Dispatcher."
+    Return
+  Endif
+
+  Exec [sSpeechCommand, "Your Christmas elf name is " & ElfNameLabel.Text]
+  StatusLabel.Text = "Speaking your elf name..."
+End
+
+Public Sub MusicButton_Click()
+  Dim sAudioPlayer As String
+  Dim sMusicPath As String
+
+  If $musicProcess <> Null Then
+    If $musicProcess.State = Process.Running Then
+      $musicProcess.Kill()
+      $musicProcess = Null
+      MusicButton.Text = "Play background music"
+      StatusLabel.Text = "Background music stopped."
+      Return
+    Endif
+  Endif
+
+  sAudioPlayer = System.Find("ffplay")
+  If sAudioPlayer = "" Then
+    StatusLabel.Text = "Music unavailable: install FFmpeg."
+    Return
+  Endif
+
+  sMusicPath = Application.Path &/ "winter_music.wav"
+  $musicProcess = Exec [sAudioPlayer, "-nodisp", "-loglevel", "quiet", "-stream_loop", "-1", sMusicPath]
+  MusicButton.Text = "Stop background music"
+  StatusLabel.Text = "Background music playing."
+End
+
+Public Sub Form_Close()
+  If $musicProcess <> Null Then
+    If $musicProcess.State = Process.Running Then $musicProcess.Kill()
+  Endif
+End

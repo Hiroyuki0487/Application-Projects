@@ -1,0 +1,59 @@
+# Gambas Form File 3.0
+
+{ Form Form
+  MoveScaled(0,0,86,70)
+  Text = "Christmas Elf Name"
+
+  { TitleLabel Label
+    MoveScaled(6,3,74,5)
+    Text = "Discover your Christmas elf name"
+  }
+
+  { FirstNameLabel Label
+    MoveScaled(6,12,20,5)
+    Text = "First name"
+  }
+
+  { FirstNameInput TextBox
+    MoveScaled(29,11,51,6)
+  }
+
+  { SurnameLabel Label
+    MoveScaled(6,20,20,5)
+    Text = "Surname"
+  }
+
+  { SurnameInput TextBox
+    MoveScaled(29,19,51,6)
+  }
+
+  { GenerateButton Button
+    MoveScaled(29,28,51,6)
+    Text = "Generate elf name"
+  }
+
+  { ResultHeadingLabel Label
+    MoveScaled(6,37,74,5)
+    Text = "Your elf name:"
+  }
+
+  { ElfNameLabel Label
+    MoveScaled(6,42,74,7)
+    Text = ""
+  }
+
+  { StatusLabel Label
+    MoveScaled(6,50,74,5)
+    Text = ""
+  }
+
+  { SpeakButton Button
+    MoveScaled(6,59,35,7)
+    Text = "Speak name"
+  }
+
+  { MusicButton Button
+    MoveScaled(45,59,35,7)
+    Text = "Play background music"
+  }
+}
