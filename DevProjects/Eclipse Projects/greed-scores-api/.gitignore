@@ -1,0 +1,14 @@
+# Build output
+target/
+# Local H2 database files
+data/
+# Logs
+*.log
+# macOS
+.DS_Store
+# Eclipse / IDE generated files (Maven recreates them on import)
+.idea/
+*.iml
+.classpath
+.project
+.settings/
