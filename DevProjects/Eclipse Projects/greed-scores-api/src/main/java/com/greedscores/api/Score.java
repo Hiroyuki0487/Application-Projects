@@ -26,18 +26,30 @@ public class Score {
     private String winMode;
     private int playerCount;
     private LocalDateTime datePlayed;
+    // True when the winner was a bot; false for a human player.
+    private boolean isBot;
+    // True when any cheat was turned on for the winner's seat during
+    // the round. Only used to keep cheated scores off the leaderboard —
+    // it is never shown anywhere.
+    private boolean cheatsUsed;
 
     /** JPA needs a no-args constructor. Never called by our code. */
     protected Score() {
     }
 
     public Score(String playerName, int score, int target, String winMode, int playerCount) {
+        this(playerName, score, target, winMode, playerCount, false, false);
+    }
+
+    public Score(String playerName, int score, int target, String winMode, int playerCount, boolean isBot, boolean cheatsUsed) {
         this.playerName = playerName;
         this.score = score;
         this.target = target;
         this.winMode = winMode;
         this.playerCount = playerCount;
         this.datePlayed = LocalDateTime.now();
+        this.isBot = isBot;
+        this.cheatsUsed = cheatsUsed;
     }
 
     public Long getId() {
@@ -66,5 +78,15 @@ public class Score {
 
     public LocalDateTime getDatePlayed() {
         return datePlayed;
+    }
+
+    // Getters named getIsBot / getCheatsUsed so the JSON field names
+    // come out as "isBot" and "cheatsUsed", matching what the game sends.
+    public boolean getIsBot() {
+        return isBot;
+    }
+
+    public boolean getCheatsUsed() {
+        return cheatsUsed;
     }
 }
